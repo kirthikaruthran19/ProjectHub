@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Q, Max
@@ -39,12 +41,14 @@ User = get_user_model()
 # COMMON HELPERS
 # --------------------------------------------------
 
+
 def get_membership(conversation, user):
     return ConversationMember.objects.filter(
         conversation=conversation,
         user=user,
         is_active=True,
     ).first()
+
 
 
 def require_membership(conversation, user):
@@ -56,6 +60,7 @@ def require_membership(conversation, user):
         )
 
     return membership
+
 
 
 def require_group_admin(conversation, user):
@@ -72,6 +77,7 @@ def require_group_admin(conversation, user):
     return membership
 
 
+
 def log_chat_activity(
     conversation,
     user,
@@ -86,12 +92,14 @@ def log_chat_activity(
     )
 
 
+
 def get_chat_settings():
     from system_settings.models import ChatSettings
 
     settings, _ = ChatSettings.objects.get_or_create(pk=1)
 
     return settings
+
 
 
 def chat_setting(settings, name, default):
@@ -103,10 +111,11 @@ def chat_setting(settings, name, default):
 # CONVERSATION MANAGEMENT
 # --------------------------------------------------
 
+
 class ConversationViewSet(viewsets.ModelViewSet):
 
     serializer_class = ConversationSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
     lookup_field = "conversation_id"
 
     http_method_names = [
@@ -559,10 +568,11 @@ class ConversationViewSet(viewsets.ModelViewSet):
 # MESSAGE MANAGEMENT
 # --------------------------------------------------
 
+
 class MessageViewSet(viewsets.ModelViewSet):
 
     serializer_class = MessageSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     http_method_names = [
         "get",
@@ -854,10 +864,11 @@ class MessageViewSet(viewsets.ModelViewSet):
 # ATTACHMENTS
 # --------------------------------------------------
 
+
 class MessageAttachmentViewSet(viewsets.GenericViewSet):
 
     serializer_class = MessageAttachmentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def get_queryset(self):
 
@@ -976,10 +987,11 @@ class MessageAttachmentViewSet(viewsets.GenericViewSet):
 # CHAT ACTIVITY HISTORY
 # --------------------------------------------------
 
+
 class ChatActivityViewSet(viewsets.ReadOnlyModelViewSet):
 
     serializer_class = ChatActivitySerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def get_queryset(self):
 
@@ -996,13 +1008,14 @@ class ChatActivityViewSet(viewsets.ReadOnlyModelViewSet):
 # CHAT USER SEARCH API
 # ==========================================================
 
+
 class ChatUserSearchAPIView(APIView):
     """
     Search active ProjectHub users.
     Used for individual chat and group member selection.
     """
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def get(self, request):
 
@@ -1046,4 +1059,4 @@ class ChatUserSearchAPIView(APIView):
 
         return paginator.get_paginated_response(
             serializer.data
-        )    
+        )

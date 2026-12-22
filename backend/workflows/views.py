@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
@@ -49,10 +51,11 @@ COMPLETED_STAGE_STATUSES = [
 # WORKFLOW TEMPLATE VIEWSET
 # ============================================================
 
+
 class WorkflowTemplateViewSet(viewsets.ModelViewSet):
 
     serializer_class = WorkflowTemplateSerializer
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     queryset = WorkflowTemplate.objects.prefetch_related(
         "stages"
@@ -106,10 +109,11 @@ class WorkflowTemplateViewSet(viewsets.ModelViewSet):
 # WORKFLOW STAGE VIEWSET
 # ============================================================
 
+
 class WorkflowStageViewSet(viewsets.ModelViewSet):
 
     serializer_class = WorkflowStageSerializer
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     queryset = WorkflowStage.objects.select_related(
         "template",
@@ -187,10 +191,11 @@ class WorkflowStageViewSet(viewsets.ModelViewSet):
 # PROJECT WORKFLOW VIEWSET
 # ============================================================
 
+
 class ProjectWorkflowViewSet(viewsets.ModelViewSet):
 
     serializer_class = ProjectWorkflowSerializer
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     queryset = ProjectWorkflow.objects.select_related(
         "project",

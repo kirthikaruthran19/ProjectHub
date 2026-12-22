@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404
@@ -28,10 +30,11 @@ from notifications.models import Notification
 User = get_user_model()
 
 
+
 class TeamViewSet(viewsets.ModelViewSet):
 
     serializer_class = TeamSerializer
-    permission_classes = [IsAdminOrProjectLeadReadOnly]
+    permission_classes = [IsAdminOrProjectLeadReadOnly, IsPasswordChanged]
 
     queryset = Team.objects.select_related(
         "department",

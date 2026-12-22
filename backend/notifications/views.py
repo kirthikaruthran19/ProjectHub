@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Q
@@ -20,8 +22,9 @@ from .serializers import (
 User = get_user_model()
 
 
+
 class NotificationListAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def get(self, request):
         notifications = Notification.objects.filter(
@@ -59,8 +62,9 @@ class NotificationListAPIView(APIView):
         })
 
 
+
 class SendNotificationAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsProjectHubAdmin]
+    permission_classes = [IsAuthenticated, IsProjectHubAdmin, IsPasswordChanged]
 
     def post(self, request):
         serializer = SendNotificationSerializer(data=request.data)
@@ -114,8 +118,9 @@ class SendNotificationAPIView(APIView):
         )
 
 
+
 class NotificationRecipientsAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsProjectHubAdmin]
+    permission_classes = [IsAuthenticated, IsProjectHubAdmin, IsPasswordChanged]
 
     ALLOWED_ROLES = {"ADMIN", "PROJECT_MANAGER", "PROJECT_LEAD", "TEAM_LEAD", "EMPLOYEE"}
 
@@ -148,8 +153,9 @@ class NotificationRecipientsAPIView(APIView):
         return Response({"count": len(data), "results": data})
 
 
+
 class UnreadNotificationCountAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def get(self, request):
         count = Notification.objects.filter(
@@ -158,8 +164,9 @@ class UnreadNotificationCountAPIView(APIView):
         return Response({"unread_count": count})
 
 
+
 class MarkNotificationReadAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def patch(self, request, notification_id):
         notification = get_object_or_404(
@@ -178,8 +185,9 @@ class MarkNotificationReadAPIView(APIView):
         })
 
 
+
 class MarkAllNotificationsReadAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def post(self, request):
         updated_count = Notification.objects.filter(
@@ -191,8 +199,9 @@ class MarkAllNotificationsReadAPIView(APIView):
         })
 
 
+
 class NotificationDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def get(self, request, notification_id):
         notification = get_object_or_404(
@@ -203,8 +212,9 @@ class NotificationDetailAPIView(APIView):
         return Response(NotificationSerializer(notification).data)
 
 
+
 class NotificationHistoryAPIView(APIView):
-    permission_classes = [IsAuthenticated, IsProjectHubAdmin]
+    permission_classes = [IsAuthenticated, IsProjectHubAdmin, IsPasswordChanged]
 
     def get(self, request):
         notifications = Notification.objects.select_related(

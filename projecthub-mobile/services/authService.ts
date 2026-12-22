@@ -1,4 +1,4 @@
-import apiRequest from './api';
+﻿import apiRequest from './api';
 
 
 export interface ApiResponse {
@@ -22,7 +22,7 @@ export const forgotPassword = async (
 ): Promise<ApiResponse> => {
 
   return apiRequest<ApiResponse>(
-    '/api/auth/forgot-password/',
+    '/auth/forgot-password/',
     'POST',
     {
       identifier: identifier.trim(),
@@ -41,7 +41,7 @@ export const verifyResetOTP = async (
 ): Promise<VerifyResetOTPResponse> => {
 
   return apiRequest<VerifyResetOTPResponse>(
-    '/api/auth/verify-reset-otp/',
+    '/auth/verify-reset-otp/',
     'POST',
     {
       identifier: identifier.trim(),
@@ -63,7 +63,7 @@ export const resetPassword = async (
 ): Promise<ApiResponse> => {
 
   return apiRequest<ApiResponse>(
-    '/api/auth/reset-password/',
+    '/auth/reset-password/',
     'POST',
     {
       identifier: identifier.trim(),

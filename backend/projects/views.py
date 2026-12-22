@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db.models import Q
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -35,6 +37,7 @@ User = get_user_model()
 # EMAIL NOTIFICATIONS
 # =====================================================
 
+
 def notify_project_manager(project, actor):
 
     manager = project.project_manager
@@ -71,6 +74,7 @@ def notify_project_manager(project, actor):
         created_by=actor,
         related_object=project,
     )
+
 
 
 def notify_project_lead(project, actor):
@@ -115,6 +119,7 @@ def notify_project_lead(project, actor):
 # PROJECT VIEWSET
 # =====================================================
 
+
 class ProjectViewSet(viewsets.ModelViewSet):
 
     """
@@ -135,6 +140,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
     permission_classes = [
         IsAuthenticated,
         IsAdminOrAssignedProjectUser,
+        IsPasswordChanged,
     ]
 
     queryset = Project.objects.select_related(

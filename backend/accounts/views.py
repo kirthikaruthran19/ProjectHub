@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 import logging
 
 from django.conf import settings
@@ -31,6 +33,7 @@ User = get_user_model()
 # ==========================================================
 # COMMON LOGIN OTP EMAIL
 # ==========================================================
+
 
 def send_login_otp_email(user, otp):
 
@@ -82,6 +85,7 @@ ProjectHub Security Team
 # IDENTIFY USER BY USERNAME OR EMAIL
 # ==========================================================
 
+
 def get_login_user(identifier):
 
     identifier = identifier.strip()
@@ -102,6 +106,7 @@ def get_login_user(identifier):
 # ADMIN / TEAM LEAD / PROJECT MANAGER /
 # PROJECT LEAD / EMPLOYEE
 # ==========================================================
+
 
 class AdminLoginView(APIView):
 
@@ -228,6 +233,7 @@ class AdminLoginView(APIView):
 # COMMON OTP VERIFICATION
 # ==========================================================
 
+
 class AdminVerifyOTPView(APIView):
 
     permission_classes = [AllowAny]
@@ -304,6 +310,7 @@ class AdminVerifyOTPView(APIView):
 # RESEND OTP
 # ==========================================================
 
+
 class AdminResendOTPView(APIView):
 
     permission_classes = [AllowAny]
@@ -378,9 +385,10 @@ class AdminResendOTPView(APIView):
 # ADMIN PROFILE
 # ==========================================================
 
+
 class AdminProfileView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     parser_classes = [
         MultiPartParser,

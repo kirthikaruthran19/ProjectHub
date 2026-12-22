@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.conf import settings
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
@@ -11,8 +13,9 @@ from .serializers import EmailLogSerializer
 from .services import send_projecthub_email
 
 
+
 class EmailConfigurationStatusView(APIView):
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     def get(self, request):
         configured = bool(
@@ -32,8 +35,9 @@ class EmailConfigurationStatusView(APIView):
         })
 
 
+
 class SendTestEmailView(APIView):
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     def post(self, request):
         recipient = str(request.data.get("recipient", "")).strip()
@@ -68,9 +72,10 @@ class SendTestEmailView(APIView):
         }, status=status.HTTP_502_BAD_GATEWAY)
 
 
+
 class EmailLogListView(generics.ListAPIView):
     serializer_class = EmailLogSerializer
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
     queryset = EmailLog.objects.all()
 
     def get_queryset(self):

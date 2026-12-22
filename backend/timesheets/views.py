@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db.models import Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -8,6 +10,7 @@ from .models import TimeEntry
 from .serializers import TimeEntrySerializer
 from tasks.models import Task
 
+
 class IsEmployee(BasePermission):
     message = "Only Employee accounts can access personal timesheets."
 
@@ -16,9 +19,10 @@ class IsEmployee(BasePermission):
         return bool(user and user.is_authenticated and user.is_active and getattr(user, "role", None) == "EMPLOYEE")
 
 
+
 class TimeEntryViewSet(viewsets.ModelViewSet):
     serializer_class = TimeEntrySerializer
-    permission_classes = [IsAuthenticated, IsEmployee]
+    permission_classes = [IsAuthenticated, IsEmployee, IsPasswordChanged]
 
     def get_queryset(self):
         user = self.request.user

@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.utils import timezone
 from django.db.models import Count, Q
 
@@ -18,8 +20,9 @@ from submissions.models import Submission
 from workflows.models import ProjectWorkflow
 
 
+
 class DashboardSummaryAPIView(APIView):
-    permission_classes = [IsReportsAdmin]
+    permission_classes = [IsReportsAdmin, IsPasswordChanged]
 
     def get(self, request):
         today = timezone.localdate()
@@ -187,8 +190,9 @@ class DashboardSummaryAPIView(APIView):
 # PROJECT PERFORMANCE
 # ==========================================================
 
+
 class ProjectPerformanceAPIView(APIView):
-    permission_classes = [IsReportsAdmin]
+    permission_classes = [IsReportsAdmin, IsPasswordChanged]
 
     def get(self, request):
 
@@ -225,8 +229,9 @@ class ProjectPerformanceAPIView(APIView):
 # TEAM PERFORMANCE
 # ==========================================================
 
+
 class TeamPerformanceAPIView(APIView):
-    permission_classes = [IsReportsAdmin]
+    permission_classes = [IsReportsAdmin, IsPasswordChanged]
 
     def get(self, request):
 
@@ -269,8 +274,9 @@ class TeamPerformanceAPIView(APIView):
 # EMPLOYEE PERFORMANCE
 # ==========================================================
 
+
 class EmployeePerformanceAPIView(APIView):
-    permission_classes = [IsReportsAdmin]
+    permission_classes = [IsReportsAdmin, IsPasswordChanged]
 
     def get(self, request):
 
@@ -313,8 +319,9 @@ class EmployeePerformanceAPIView(APIView):
 # SUBMISSION ANALYTICS
 # ==========================================================
 
+
 class SubmissionAnalyticsAPIView(APIView):
-    permission_classes = [IsReportsAdmin]
+    permission_classes = [IsReportsAdmin, IsPasswordChanged]
 
     def get(self, request):
 

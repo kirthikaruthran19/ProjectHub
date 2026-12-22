@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -7,9 +9,10 @@ from .serializers import DepartmentSerializer
 from .permissions import IsProjectHubAdmin
 
 
+
 class DepartmentViewSet(viewsets.ModelViewSet):
     serializer_class = DepartmentSerializer
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     queryset = Department.objects.select_related(
         "department_head"

@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 
 from rest_framework.views import APIView
@@ -38,9 +40,10 @@ from .permissions import IsProjectHubAdmin
 # BASE SETTINGS API
 # ==========================================================
 
+
 class BaseSettingsAPIView(APIView):
 
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     model = None
     serializer_class = None
@@ -163,6 +166,7 @@ class BaseSettingsAPIView(APIView):
 # GENERAL SETTINGS API
 # ==========================================================
 
+
 class GeneralSettingsAPIView(BaseSettingsAPIView):
 
     model = GeneralSettings
@@ -182,6 +186,7 @@ class GeneralSettingsAPIView(BaseSettingsAPIView):
 # SECURITY SETTINGS API
 # ==========================================================
 
+
 class SecuritySettingsAPIView(BaseSettingsAPIView):
 
     model = SecuritySettings
@@ -194,6 +199,7 @@ class SecuritySettingsAPIView(BaseSettingsAPIView):
 # ==========================================================
 # CHAT SETTINGS API
 # ==========================================================
+
 
 class ChatSettingsAPIView(BaseSettingsAPIView):
 
@@ -208,9 +214,10 @@ class ChatSettingsAPIView(BaseSettingsAPIView):
 # ALL SETTINGS API
 # ==========================================================
 
+
 class AllSettingsAPIView(APIView):
 
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     # ------------------------------------------------------
     # GET ALL SETTINGS
@@ -254,9 +261,10 @@ class AllSettingsAPIView(APIView):
 # SETTINGS ACTIVITY HISTORY API
 # ==========================================================
 
+
 class SettingsActivityAPIView(APIView):
 
-    permission_classes = [IsProjectHubAdmin]
+    permission_classes = [IsProjectHubAdmin, IsPasswordChanged]
 
     # ------------------------------------------------------
     # GET SETTINGS ACTIVITY HISTORY

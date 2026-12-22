@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 
 import {
   ActivityIndicator,
@@ -376,6 +376,12 @@ export default function VerifyOTPScreen() {
         ''
       ).trim();
 
+      const isFirstLogin = Boolean(
+        data.user?.is_first_login ??
+        data.is_first_login ??
+        false
+      );
+
       const userData = {
         id: data.user?.id || data.user_id || '',
         username: data.user?.username || data.username || username,
@@ -387,6 +393,7 @@ export default function VerifyOTPScreen() {
         profile_image_url: profileImage,
         avatar_url: profileImage,
         role,
+        is_first_login: isFirstLogin,
       };
 
       if (Platform.OS === 'web') {
@@ -409,6 +416,17 @@ export default function VerifyOTPScreen() {
       // ----------------------------------------------------
       // REDIRECT TO ROLE DASHBOARD
       // ----------------------------------------------------
+
+      if (isFirstLogin) {
+        router.replace({
+          pathname: '/(auth)/change-initial-password' as any,
+          params: {
+            username: userData.username,
+            role,
+          },
+        });
+        return;
+      }
 
       navigateToDashboard(role);
 

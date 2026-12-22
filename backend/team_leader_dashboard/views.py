@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from datetime import timedelta
 
 from django.db.models import Q
@@ -16,10 +18,12 @@ from teams.models import Team, TeamMember
 from .permissions import IsActiveTeamLead
 
 
+
 def display_name(user):
     if not user:
         return "Unassigned"
     return user.get_full_name().strip() or user.username
+
 
 
 class TeamLeaderDashboardAPIView(APIView):
@@ -28,7 +32,7 @@ class TeamLeaderDashboardAPIView(APIView):
     Data is scoped to teams led by request.user.
     """
 
-    permission_classes = [IsAuthenticated, IsActiveTeamLead]
+    permission_classes = [IsAuthenticated, IsActiveTeamLead, IsPasswordChanged]
 
     def get(self, request):
         user = request.user

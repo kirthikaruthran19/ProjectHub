@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 from django.conf import settings
 
@@ -36,6 +38,7 @@ from .activity_services import (
 )
 
 
+
 def _send_submission_email(*, recipient, subject, heading, message, submission, actor=None):
     """Queue a submission email when a valid recipient email is available."""
     if not recipient or not getattr(recipient, "email", ""):
@@ -62,6 +65,7 @@ def _send_submission_email(*, recipient, subject, heading, message, submission, 
     )
 
 
+
 def _submission_reviewers(submission):
     """Return distinct active project/team reviewers for a submitted task."""
     task = submission.task
@@ -81,6 +85,7 @@ def _submission_reviewers(submission):
 # SUBMISSION VIEWSET
 # ======================================================
 
+
 class SubmissionViewSet(viewsets.ModelViewSet):
 
     serializer_class = SubmissionSerializer
@@ -88,6 +93,7 @@ class SubmissionViewSet(viewsets.ModelViewSet):
     permission_classes = [
         IsAuthenticated,
         IsSubmissionParticipant,
+        IsPasswordChanged,
     ]
 
     queryset = Submission.objects.select_related(

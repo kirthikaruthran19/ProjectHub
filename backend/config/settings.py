@@ -1,4 +1,4 @@
-"""
+﻿"""
 Django settings for ProjectHub project.
 """
 
@@ -293,6 +293,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
 
         "rest_framework.permissions.IsAuthenticated",
+        "accounts.permissions.IsPasswordChanged",
 
     ),
 

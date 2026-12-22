@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
@@ -16,6 +18,7 @@ from .activity_services import (
 )
 
 
+
 class ClientViewSet(viewsets.ModelViewSet):
 
     serializer_class = ClientSerializer
@@ -23,7 +26,8 @@ class ClientViewSet(viewsets.ModelViewSet):
     permission_classes = [
     IsAuthenticated,
     IsAdminOrProjectManagerReadOnly,
-]
+        IsPasswordChanged,
+    ]
     queryset = Client.objects.select_related("created_by").all()
 
     def get_queryset(self):

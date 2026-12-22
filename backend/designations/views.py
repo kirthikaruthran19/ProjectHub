@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 from django.db.models import Q, Count
 from django.db.models.deletion import ProtectedError
@@ -12,6 +14,7 @@ from .serializers import DesignationSerializer
 from employees.permissions import IsProjectHubAdmin
 
 
+
 class DesignationViewSet(viewsets.ModelViewSet):
 
     serializer_class = DesignationSerializer
@@ -19,6 +22,7 @@ class DesignationViewSet(viewsets.ModelViewSet):
     permission_classes = [
         IsAuthenticated,
         IsProjectHubAdmin,
+        IsPasswordChanged,
     ]
 
     queryset = (

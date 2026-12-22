@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 from django.db.models import Q, Avg
 
@@ -19,6 +21,7 @@ from projects.activity_services import log_project_activity
 from email_notifications.services import send_projecthub_email
 from email_notifications.models import EmailLog
 from notifications.models import Notification
+
 
 
 def notify_task_assignee(task, actor):
@@ -60,6 +63,7 @@ def notify_task_assignee(task, actor):
     )
 
 
+
 class TaskViewSet(viewsets.ModelViewSet):
 
     serializer_class = TaskSerializer
@@ -83,7 +87,7 @@ class TaskViewSet(viewsets.ModelViewSet):
             old_value={"progress": old_progress},
             new_value={"progress": new_progress},
         )
-    permission_classes = [IsAuthenticated, IsAdminOrAssignedProjectTaskUser]
+    permission_classes = [IsAuthenticated, IsAdminOrAssignedProjectTaskUser, IsPasswordChanged]
 
     def get_queryset(self):
 

@@ -1,3 +1,5 @@
+from accounts.permissions import IsPasswordChanged
+
 from django.db import transaction
 from django.db.models import Q
 from django.contrib.auth import get_user_model
@@ -25,6 +27,7 @@ User = get_user_model()
 # EMPLOYEE VIEWSET
 # ==========================================================
 
+
 class EmployeeViewSet(viewsets.ModelViewSet):
 
     serializer_class = EmployeeSerializer
@@ -32,6 +35,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
     permission_classes = [
         IsAuthenticated,
         IsProjectHubAdmin,
+        IsPasswordChanged,
     ]
 
     queryset = Employee.objects.select_related(
@@ -651,8 +655,9 @@ class EmployeeViewSet(viewsets.ModelViewSet):
 # EMPLOYEE SELF PROFILE
 # ======================================================
 
+
 class EmployeeSelfProfileAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPasswordChanged]
 
     def get(self, request):
         if getattr(request.user, "role", None) != "EMPLOYEE":
