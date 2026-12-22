@@ -1,0 +1,81 @@
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.log
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Expo
+.expo/
+**/.expo/
+dist/
+web-build/
+
+# Generated native projects
+android/
+ios/
+
+# Build output
+build/
+coverage/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Local configuration backups
+*.local-backup
+*.bak
+# Claude local configuration
+.claude/
+
+# ZIP backups
+projecthub-mobile/app.zip
+
+# Local backup files
+*.bak
+*.local-backup
+
+# Generated files
+staticfiles/
+# Claude local configuration
+.claude/
+
+# ZIP backups
+projecthub-mobile/app.zip
+
+# Local backup files
+*.bak
+*.local-backup
+
+# Generated files
+staticfiles/
+/backend/render.yaml
+/backend/reports/views.zip
+

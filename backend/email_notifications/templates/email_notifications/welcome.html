@@ -1,0 +1,3 @@
+{% extends 'email_notifications/base.html' %}
+{% block heading %}Welcome to ProjectHub, {{ first_name|default:username }}{% endblock %}
+{% block content %}<p>Your ProjectHub account has been created.</p><p>Username: <strong>{{ username }}</strong></p><p>For your security, use the account setup or password reset process to create your password. Passwords should never be sent by email.</p>{% endblock %}

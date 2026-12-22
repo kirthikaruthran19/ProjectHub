@@ -1,0 +1,11 @@
+# Add to config/settings.py if not already configured:
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Add to config/urls.py imports if not already present:
+from django.conf import settings
+from django.conf.urls.static import static
+
+# Add after urlpatterns (local development only):
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

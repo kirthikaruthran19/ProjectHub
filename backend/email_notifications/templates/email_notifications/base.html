@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:28px 12px;background:#f3f6fc;font-family:Arial,Helvetica,sans-serif;color:#1b2942;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e5eaf3;border-radius:16px;overflow:hidden;">
+    <tr><td style="padding:24px 30px;background:#1b2942;color:#ffffff;font-size:22px;font-weight:700;">ProjectHub</td></tr>
+    <tr><td style="padding:32px 30px;">
+      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.35;color:#1b2942;">{% block heading %}{{ heading }}{% endblock %}</h1>
+      <div style="font-size:15px;line-height:1.7;color:#4b5669;">{% block content %}{{ message|linebreaksbr }}{% endblock %}</div>
+      {% if action_url %}<p style="margin:26px 0 8px;"><a href="{{ action_url }}" style="display:inline-block;padding:13px 22px;border-radius:9px;background:#4169e1;color:#ffffff;text-decoration:none;font-weight:700;">{{ action_label|default:'Open ProjectHub' }}</a></p>{% endif %}
+      {% if details %}<div style="margin-top:22px;padding:16px;background:#f5f8ff;border-radius:10px;color:#1b2942;">{% for label, value in details.items %}<p style="margin:5px 0;"><strong>{{ label }}:</strong> {{ value }}</p>{% endfor %}</div>{% endif %}
+    </td></tr>
+    <tr><td style="padding:18px 30px;background:#f8faff;color:#8792a4;font-size:12px;line-height:1.6;">This is an automated notification from ProjectHub. Please do not reply to this email.<br>© ProjectHub</td></tr>
+  </table>
+</body></html>

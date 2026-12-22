@@ -1,0 +1,13 @@
+{% extends 'email_notifications/base.html' %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block content %}
+<p>Hello {{ first_name|default:'there' }},</p>
+<p>{{ message }}</p>
+<div style="padding:16px;margin:18px 0;background:#f3f7ff;border-radius:10px;">
+  <p><strong>Task:</strong> {{ task_code }} – {{ task_title }}</p>
+  <p><strong>Project:</strong> {{ project_name }}</p>
+  <p><strong>Due date:</strong> {{ due_date|date:'d M Y' }}</p>
+  <p><strong>Status:</strong> {{ task_status }}</p>
+  <p><strong>Progress:</strong> {{ progress }}%</p>
+</div>
+{% endblock %}
