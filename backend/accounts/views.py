@@ -1,10 +1,6 @@
-from accounts.permissions import IsPasswordChanged
+﻿import logging
 
-import logging
-
-from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
-from django.core.mail import send_mail
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -14,8 +10,11 @@ from rest_framework.parsers import JSONParser, FormParser, MultiPartParser
 
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from accounts.permissions import IsPasswordChanged
+
 from .models import EmailOTP
 from .otp_service import generate_otp, verify_otp
+from .email_service import send_resend_email
 
 from .serializers import (
     AdminLoginSerializer,
@@ -31,11 +30,14 @@ User = get_user_model()
 
 
 # ==========================================================
-# COMMON LOGIN OTP EMAIL
+# COMMON LOGIN OTP EMAIL - RESEND
 # ==========================================================
 
-
 def send_login_otp_email(user, otp):
+    """
+    Send login verification OTP using Resend.
+    Used for Login OTP and Resend OTP.
+    """
 
     subject = "ProjectHub - Email Verification Code"
 
@@ -60,19 +62,20 @@ ProjectHub Security Team
 """
 
     try:
-
-        result = send_mail(
+        result = send_resend_email(
+            recipient=user.email,
             subject=subject,
-            message=message,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
+            text=message,
         )
 
-        return result == 1
+        logger.info(
+            "Login OTP email sent successfully to user ID %s",
+            user.pk
+        )
+
+        return bool(result)
 
     except Exception:
-
         logger.exception(
             "Failed to send login OTP to user ID %s",
             user.pk
@@ -85,13 +88,11 @@ ProjectHub Security Team
 # IDENTIFY USER BY USERNAME OR EMAIL
 # ==========================================================
 
-
 def get_login_user(identifier):
 
     identifier = identifier.strip()
 
     if "@" in identifier:
-
         return User.objects.filter(
             email__iexact=identifier
         ).first()
@@ -107,7 +108,6 @@ def get_login_user(identifier):
 # PROJECT LEAD / EMPLOYEE
 # ==========================================================
 
-
 class AdminLoginView(APIView):
 
     permission_classes = [AllowAny]
@@ -115,7 +115,6 @@ class AdminLoginView(APIView):
     def post(self, request):
 
         serializer = AdminLoginSerializer(data=request.data)
-
         serializer.is_valid(raise_exception=True)
 
         identifier = serializer.validated_data["identifier"]
@@ -125,7 +124,6 @@ class AdminLoginView(APIView):
         user_record = get_login_user(identifier)
 
         if not user_record:
-
             return Response(
                 {
                     "success": False,
@@ -142,7 +140,6 @@ class AdminLoginView(APIView):
         )
 
         if not user:
-
             return Response(
                 {
                     "success": False,
@@ -153,7 +150,6 @@ class AdminLoginView(APIView):
 
         # Check account status
         if not user.is_active:
-
             return Response(
                 {
                     "success": False,
@@ -172,7 +168,6 @@ class AdminLoginView(APIView):
         ]
 
         if user.role not in allowed_roles:
-
             return Response(
                 {
                     "success": False,
@@ -183,7 +178,6 @@ class AdminLoginView(APIView):
 
         # Check registered email
         if not user.email:
-
             return Response(
                 {
                     "success": False,
@@ -195,7 +189,7 @@ class AdminLoginView(APIView):
         # Generate OTP
         otp = generate_otp(user)
 
-        # Send OTP
+        # Send OTP through Resend
         email_sent = send_login_otp_email(user, otp)
 
         if not email_sent:
@@ -233,7 +227,6 @@ class AdminLoginView(APIView):
 # COMMON OTP VERIFICATION
 # ==========================================================
 
-
 class AdminVerifyOTPView(APIView):
 
     permission_classes = [AllowAny]
@@ -255,7 +248,6 @@ class AdminVerifyOTPView(APIView):
         ).first()
 
         if not user:
-
             return Response(
                 {
                     "success": False,
@@ -271,7 +263,6 @@ class AdminVerifyOTPView(APIView):
         )
 
         if not is_valid:
-
             return Response(
                 {
                     "success": False,
@@ -310,7 +301,6 @@ class AdminVerifyOTPView(APIView):
 # RESEND OTP
 # ==========================================================
 
-
 class AdminResendOTPView(APIView):
 
     permission_classes = [AllowAny]
@@ -331,7 +321,6 @@ class AdminResendOTPView(APIView):
         ).first()
 
         if not user:
-
             return Response(
                 {
                     "success": False,
@@ -341,7 +330,6 @@ class AdminResendOTPView(APIView):
             )
 
         if not user.email:
-
             return Response(
                 {
                     "success": False,
@@ -350,8 +338,10 @@ class AdminResendOTPView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        # Generate new OTP
         otp = generate_otp(user)
 
+        # Send new OTP through Resend
         email_sent = send_login_otp_email(
             user,
             otp
@@ -385,7 +375,6 @@ class AdminResendOTPView(APIView):
 # ADMIN PROFILE
 # ==========================================================
 
-
 class AdminProfileView(APIView):
 
     permission_classes = [IsAuthenticated, IsPasswordChanged]
@@ -406,7 +395,6 @@ class AdminProfileView(APIView):
     def get(self, request):
 
         if not self.has_admin_access(request.user):
-
             return Response(
                 {
                     "success": False,
@@ -431,7 +419,6 @@ class AdminProfileView(APIView):
     def patch(self, request):
 
         if not self.has_admin_access(request.user):
-
             return Response(
                 {
                     "success": False,

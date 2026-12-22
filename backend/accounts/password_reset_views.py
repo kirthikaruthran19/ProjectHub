@@ -3,10 +3,8 @@ import secrets
 
 from datetime import timedelta
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password, check_password
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 
@@ -21,6 +19,8 @@ from .password_reset_serializers import (
     VerifyResetOTPSerializer,
     ResetPasswordSerializer,
 )
+
+from .email_service import send_resend_email
 
 
 logger = logging.getLogger(__name__)
@@ -56,7 +56,7 @@ def get_user_by_identifier(identifier):
 
 
 # ==========================================================
-# HELPER: SEND PASSWORD RESET EMAIL
+# HELPER: SEND PASSWORD RESET EMAIL USING RESEND
 # ==========================================================
 
 def send_password_reset_email(user, otp):
@@ -80,13 +80,18 @@ Regards,
 ProjectHub Team
 """
 
-    send_mail(
+    result = send_resend_email(
+        recipient=user.email,
         subject=subject,
-        message=message,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
+        text=message,
     )
+
+    logger.info(
+        "Password reset OTP email sent successfully to user ID %s",
+        user.pk
+    )
+
+    return result
 
 
 # ==========================================================
@@ -141,6 +146,7 @@ class ForgotPasswordView(APIView):
 
         # Resend cooldown
         if latest_otp:
+
             elapsed = (now - latest_otp.created_at).total_seconds()
 
             if elapsed < OTP_RESEND_COOLDOWN_SECONDS:
@@ -168,9 +174,11 @@ class ForgotPasswordView(APIView):
         )
 
         try:
+
             send_password_reset_email(user, otp)
 
         except Exception:
+
             logger.exception(
                 "Failed to send password reset email for user ID %s",
                 user.pk
@@ -237,6 +245,7 @@ class VerifyResetOTPView(APIView):
                 )
 
             if otp_record.is_expired:
+
                 otp_record.is_used = True
                 otp_record.save(update_fields=["is_used"])
 
@@ -249,6 +258,7 @@ class VerifyResetOTPView(APIView):
                 )
 
             if otp_record.attempts >= OTP_MAX_ATTEMPTS:
+
                 otp_record.is_used = True
                 otp_record.save(update_fields=["is_used"])
 
@@ -268,7 +278,9 @@ class VerifyResetOTPView(APIView):
             ):
 
                 if otp_record.attempts >= OTP_MAX_ATTEMPTS:
+
                     otp_record.is_used = True
+
                     otp_record.save(
                         update_fields=["attempts", "is_used"]
                     )
@@ -298,7 +310,9 @@ class VerifyResetOTPView(APIView):
             reset_token = secrets.token_urlsafe(32)
 
             otp_record.otp_verified_at = timezone.now()
+
             otp_record.reset_token_hash = make_password(reset_token)
+
             otp_record.reset_token_expires_at = (
                 timezone.now()
                 + timedelta(minutes=RESET_TOKEN_EXPIRY_MINUTES)

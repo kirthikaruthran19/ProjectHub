@@ -32,23 +32,9 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         sync: false
 
-      - key: EMAIL_HOST
-        value: smtp.gmail.com
 
-      - key: EMAIL_PORT
-        value: "465"
-
-      - key: EMAIL_USE_SSL
-        value: "True"
-
-      - key: EMAIL_USE_TLS
-        value: "False"
-
-      - key: EMAIL_HOST_USER
+      - key: RESEND_API_KEY
         sync: false
 
-      - key: EMAIL_HOST_PASSWORD
-        sync: false
-
-      - key: DEFAULT_FROM_EMAIL
+      - key: RESEND_FROM_EMAIL
         sync: false

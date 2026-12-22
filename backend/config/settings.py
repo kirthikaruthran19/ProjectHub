@@ -1,4 +1,4 @@
-﻿"""
+"""
 Django settings for ProjectHub project.
 """
 
@@ -325,47 +325,16 @@ SIMPLE_JWT = {
 
 
 # ==========================================================
-# EMAIL CONFIGURATION - GMAIL SMTP (SSL)
+# RESEND EMAIL CONFIGURATION
 # ==========================================================
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-EMAIL_HOST = os.getenv(
-    "EMAIL_HOST",
-    "smtp.gmail.com"
-)
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 
-EMAIL_PORT = int(
-    os.getenv("EMAIL_PORT", "465")
-)
+RESEND_FROM_EMAIL = os.getenv("RESEND_FROM_EMAIL", "").strip()
 
-EMAIL_USE_TLS = (
-    os.getenv("EMAIL_USE_TLS", "False").lower() == "true"
-)
-
-EMAIL_USE_SSL = (
-    os.getenv("EMAIL_USE_SSL", "True").lower() == "true"
-)
-
-EMAIL_HOST_USER = os.getenv(
-    "EMAIL_HOST_USER",
-    ""
-)
-
-EMAIL_HOST_PASSWORD = os.getenv(
-    "EMAIL_HOST_PASSWORD",
-    ""
-)
-
-DEFAULT_FROM_EMAIL = os.getenv(
-    "DEFAULT_FROM_EMAIL",
-    EMAIL_HOST_USER
-)
-
-EMAIL_TIMEOUT = int(
-    os.getenv("EMAIL_TIMEOUT", "20")
-)
-
+DEFAULT_FROM_EMAIL = RESEND_FROM_EMAIL
 
 # ==========================================================
 # INTERNATIONALIZATION
@@ -455,3 +424,4 @@ else:
         },
 
     }
+
