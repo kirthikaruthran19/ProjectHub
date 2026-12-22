@@ -94,6 +94,7 @@ export default function LoginScreen() {
     if (loading) return;
     setFormError('');
     setNotice('');
+
     const idError = validateIdentifier(identifier);
     const passError = validatePassword(password);
     setIdentifierError(idError);
@@ -107,58 +108,87 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      // Backend should accept either username or email in the "identifier" field.
       const response = await fetch(`${API_ROOT}/api/auth/login/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(getApiError(data, response.status === 401 ? 'Incorrect login details.' : 'Unable to sign in. Please try again.'));
-      if (!data?.success || !data?.otp_required || !data?.username) {
-        throw new Error(data?.message || 'The server did not start the email verification process.');
+
+      if (!response.ok) {
+        throw new Error(getApiError(data, response.status === 401 ? 'Incorrect login details.' : 'Unable to sign in. Please try again.'));
+      }
+      if (data?.success !== true) {
+        throw new Error(data?.message || 'The server could not complete your login.');
+      }
+
+      const access = data.tokens?.access || data.access || data.access_token;
+      const refresh = data.tokens?.refresh || data.refresh || data.refresh_token;
+      if (!access || !refresh) {
+        throw new Error('The server did not return authentication tokens. Please contact your administrator.');
+      }
+
+      const roleValue = String(data.user?.role || data.role || '').trim().toUpperCase();
+      const role = roleValue === 'TEAM_LEADER' ? 'TEAM_LEAD' : roleValue;
+      const allowedRoles = ['ADMIN', 'TEAM_LEAD', 'PROJECT_MANAGER', 'PROJECT_LEAD', 'EMPLOYEE'];
+      if (!allowedRoles.includes(role)) {
+        throw new Error('Your account role could not be identified. Please contact your administrator.');
+      }
+
+      if (Platform.OS === 'web') {
+        sessionStorage.setItem('projecthub_access_token', access);
+        sessionStorage.setItem('projecthub_refresh_token', refresh);
+        sessionStorage.setItem('projecthub_remember_me', rememberMe ? 'true' : 'false');
+      } else {
+        await SecureStore.setItemAsync('projecthub_access_token', access);
+        await SecureStore.setItemAsync('projecthub_refresh_token', refresh);
+        await SecureStore.setItemAsync('projecthub_remember_me', rememberMe ? 'true' : 'false');
       }
 
       if (rememberMe) {
-        if (Platform.OS === 'web') {
-          localStorage.setItem('projecthub_remembered_identifier', identifier.trim());
-          localStorage.setItem('projecthub_remember_me', 'true');
-        } else {
-          await SecureStore.setItemAsync('projecthub_remembered_identifier', identifier.trim());
-          await SecureStore.setItemAsync('projecthub_remember_me', 'true');
-        }
+        if (Platform.OS === 'web') localStorage.setItem('projecthub_remembered_identifier', identifier.trim());
+        else await SecureStore.setItemAsync('projecthub_remembered_identifier', identifier.trim());
       } else {
-        if (Platform.OS === 'web') {
-          localStorage.removeItem('projecthub_remembered_identifier');
-          localStorage.setItem('projecthub_remember_me', 'false');
-        } else {
-          await SecureStore.deleteItemAsync('projecthub_remembered_identifier');
-          await SecureStore.setItemAsync('projecthub_remember_me', 'false');
-        }
+        if (Platform.OS === 'web') localStorage.removeItem('projecthub_remembered_identifier');
+        else await SecureStore.deleteItemAsync('projecthub_remembered_identifier');
       }
 
-      router.push({
-        pathname: '/(auth)/verify-otp' as any,
-        params: {
-          username: String(data.username),
-          email: String(data.email || ''),
-          role: String(data.role || data.user?.role || ''),
-          // Pass any profile fields returned by the password-login API
-          // through the OTP step; the verified response remains authoritative.
-          firstName: String(data.user?.first_name || data.first_name || ''),
-          lastName: String(data.user?.last_name || data.last_name || ''),
-          fullName: String(data.user?.full_name || data.full_name || ''),
-          profileImage: String(
-            data.user?.profile_image_url ||
-            data.user?.profile_image ||
-            data.user?.avatar_url ||
-            data.profile_image_url ||
-            data.profile_image ||
-            ''
-          ),
-          rememberMe: rememberMe ? 'true' : 'false',
-        },
-      });
+      const firstName = String(data.user?.first_name || '');
+      const lastName = String(data.user?.last_name || '');
+      const profileImage = String(data.user?.profile_image_url || data.user?.profile_image || data.user?.avatar_url || '');
+      const userData = {
+        id: data.user?.id || '',
+        username: data.user?.username || data.username || identifier.trim(),
+        email: data.user?.email || data.email || '',
+        first_name: firstName,
+        last_name: lastName,
+        full_name: String(data.user?.full_name || [firstName, lastName].filter(Boolean).join(' ') || data.user?.username || identifier.trim()),
+        profile_image: profileImage,
+        profile_image_url: profileImage,
+        avatar_url: profileImage,
+        role,
+        is_first_login: Boolean(data.user?.is_first_login ?? data.is_first_login ?? false),
+      };
+
+      const serializedUser = JSON.stringify(userData);
+      if (Platform.OS === 'web') sessionStorage.setItem('projecthub_user', serializedUser);
+      else await SecureStore.setItemAsync('projecthub_user', serializedUser);
+
+      if (userData.is_first_login) {
+        router.replace({
+          pathname: '/(auth)/change-initial-password' as any,
+          params: { username: userData.username, role },
+        });
+        return;
+      }
+
+      switch (role) {
+        case 'ADMIN': router.replace('/(admin)/dashboard' as any); break;
+        case 'TEAM_LEAD': router.replace('/(team-lead)' as any); break;
+        case 'PROJECT_MANAGER': router.replace('/(project-manager)' as any); break;
+        case 'PROJECT_LEAD': router.replace('/(project-lead)/(tabs)/dashboard' as any); break;
+        case 'EMPLOYEE': router.replace('/(employee)' as any); break;
+      }
     } catch (error: any) {
       console.error('ProjectHub sign-in error:', error);
       setFormError(error?.message || 'Unable to connect to ProjectHub. Check your network and try again.');
@@ -302,10 +332,7 @@ export default function LoginScreen() {
                   </LinearGradient>
                 </TouchableOpacity>
 
-                <View style={styles.otpNote}>
-                  <Ionicons name="mail-unread-outline" size={18} color={C.primary} />
-                  <Text style={styles.otpNoteText}>For account security, we'll email you a one-time verification code after password validation.</Text>
-                </View>
+                
 
                 <View style={styles.dividerRow}>
                   <View style={styles.divider} />
@@ -397,8 +424,6 @@ const styles = StyleSheet.create({
   buttonOuter: { borderRadius: 13, overflow: 'hidden', shadowColor: C.primary, shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 5 },
   button: { height: 55, borderRadius: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
   buttonText: { color: C.white, fontSize: 14, fontWeight: '900' },
-  otpNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, marginTop: 17, borderRadius: 11, backgroundColor: C.paleBlue },
-  otpNoteText: { flex: 1, color: '#60769B', fontSize: 10, lineHeight: 16 },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 23 },
   divider: { flex: 1, height: 1, backgroundColor: C.border },
   dividerText: { fontSize: 8, fontWeight: '900', letterSpacing: 1.2, color: '#A0AABC' },

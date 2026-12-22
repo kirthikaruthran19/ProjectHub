@@ -3,8 +3,6 @@ from django.urls import path
 # Authentication Views
 from .views import (
     AdminLoginView,
-    AdminVerifyOTPView,
-    AdminResendOTPView,
     AdminProfileView,
 )
 
@@ -32,18 +30,6 @@ urlpatterns = [
         "login/",
         AdminLoginView.as_view(),
         name="login",
-    ),
-
-    path(
-        "verify-otp/",
-        AdminVerifyOTPView.as_view(),
-        name="verify-otp",
-    ),
-
-    path(
-        "resend-otp/",
-        AdminResendOTPView.as_view(),
-        name="resend-otp",
     ),
 
     path(
