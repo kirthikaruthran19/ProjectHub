@@ -78,4 +78,7 @@ projecthub-mobile/app.zip
 staticfiles/
 /backend/render.yaml
 /backend/reports/views.zip
-
+# Local backups and temporary archives
+*.backup
+*.zip
+ProjectHub_PreDeploy_Fixes.ps1
